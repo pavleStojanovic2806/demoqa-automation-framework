@@ -1,0 +1,137 @@
+
+package com.demoqa.frontend.tests;
+
+import com.demoqa.frontend.core.BaseUiTest;
+import com.demoqa.frontend.models.Employee;
+import com.demoqa.frontend.pages.WebTablesPage;
+
+import org.testng.Assert;
+import org.testng.annotations.BeforeMethod;
+import org.testng.annotations.Test;
+
+public class WebTablesTest extends BaseUiTest {
+
+    private WebTablesPage page;
+
+    @BeforeMethod
+    public void openPage() {
+        page = new WebTablesPage(getDriver()).open();
+    }
+
+    private Employee validEmployee() {
+        return new Employee(
+                "Marko",
+                "Markovic",
+                "marko" + System.nanoTime() + "@example.com",
+                28,
+                85000,
+                "QA"
+        );
+    }
+
+    @Test(description = "WT-01: Add valid employee")
+    public void shouldAddValidEmployee() {
+        Employee employee = validEmployee();
+
+        page.addEmployee(employee);
+
+        Assert.assertTrue(
+                page.waitForEmployee(employee),
+                "Employee should be present in the table"
+        );
+    }
+
+    @Test(description = "WT-02: Reject missing first name")
+    public void shouldRejectMissingFirstName() {
+        Employee employee = new Employee(
+                "",
+                "Markovic",
+                "invalid@example.com",
+                28,
+                85000,
+                "QA"
+        );
+
+        page.addEmployee(employee);
+
+        Assert.assertTrue(
+                page.isRegistrationFormOpen(),
+                "Form should remain open"
+        );
+
+        Assert.assertFalse(
+                page.isEmployeePresent(employee),
+                "Invalid employee should not be added"
+        );
+    }
+
+    @Test(description = "WT-03: Reject invalid email")
+    public void shouldRejectInvalidEmail() {
+        Employee employee = new Employee(
+                "Marko",
+                "Markovic",
+                "invalid-email",
+                28,
+                85000,
+                "QA"
+        );
+
+        page.addEmployee(employee);
+
+        Assert.assertTrue(
+                page.isRegistrationFormOpen(),
+                "Form should remain open"
+        );
+
+        Assert.assertFalse(
+                page.isEmployeePresent(employee),
+                "Employee with invalid email must not be added"
+        );
+    }
+
+    @Test(description = "WT-04: Edit employee")
+    public void shouldEditEmployee() {
+        Employee original = validEmployee();
+
+        Employee updated = new Employee(
+                "Nikola",
+                "Markovic",
+                original.getEmail(),
+                32,
+                95000,
+                "Development"
+        );
+
+        page.addEmployee(original);
+
+        Assert.assertTrue(page.waitForEmployee(original));
+
+        page.editEmployee(original, updated);
+
+        Assert.assertTrue(
+                page.waitForEmployee(updated),
+                "Updated employee should be present"
+        );
+
+        Assert.assertFalse(
+                page.isEmployeePresent(original),
+                "Old employee data should not remain"
+        );
+    }
+
+    @Test(description = "WT-05: Delete employee")
+    public void shouldDeleteEmployee() {
+        Employee employee = validEmployee();
+
+        page.addEmployee(employee);
+
+        Assert.assertTrue(page.waitForEmployee(employee));
+
+        page.deleteEmployee(employee);
+
+        Assert.assertFalse(
+                page.isEmployeePresent(employee),
+                "Deleted employee should not be present"
+        );
+    }
+}
