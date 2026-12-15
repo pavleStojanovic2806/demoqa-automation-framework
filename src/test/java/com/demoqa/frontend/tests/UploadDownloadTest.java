@@ -1,8 +1,10 @@
 package com.demoqa.frontend.tests;
 
+import com.demoqa.config.ConfigManager;
 import com.demoqa.frontend.core.BaseUiTest;
 import com.demoqa.frontend.pages.UploadDownloadPage;
 import org.testng.Assert;
+import org.testng.annotations.AfterMethod;
 import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Test;
 
@@ -53,5 +55,25 @@ public class UploadDownloadTest extends BaseUiTest {
         Assert.assertEquals(content[0] & 0xFF, 0xFF);
         Assert.assertEquals(content[1] & 0xFF, 0xD8);
         Assert.assertEquals(content[2] & 0xFF, 0xFF);
+    }
+
+    @AfterMethod(alwaysRun = true)
+    public void cleanupDownloadedFiles() throws IOException {
+
+        Path downloadDirectory = Path.of(
+                ConfigManager.get("download.directory")
+        ).toAbsolutePath().normalize();
+
+        Files.deleteIfExists(
+                downloadDirectory.resolve("sampleFile.jpeg")
+        );
+
+        Files.deleteIfExists(
+                downloadDirectory.resolve("sampleFile.jpeg.crdownload")
+        );
+
+        Files.deleteIfExists(
+                downloadDirectory.resolve("sampleFile.jpeg.part")
+        );
     }
 }

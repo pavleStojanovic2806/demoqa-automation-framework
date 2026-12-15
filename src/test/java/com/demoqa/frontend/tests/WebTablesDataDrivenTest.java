@@ -20,7 +20,7 @@ public class WebTablesDataDrivenTest extends BaseUiTest {
         page.addEmployee(employee);
 
         Assert.assertTrue(
-                page.isEmployeePresent(employee),
+                page.waitForEmployee(employee),
                 "Employee was not found in the table: " + scenario
         );
     }

@@ -21,12 +21,13 @@ public class BookCollectionFlowTest {
 
     private String userId;
     private String token;
+    private UserCredentials credentials;
 
     @Test
     public void shouldCompleteBookCollectionFlow() {
 
         // 1. Create user
-        UserCredentials credentials = ApiTestData.validUser();
+        credentials = ApiTestData.validUser();
 
         Response createResponse = accountClient.createUser(credentials);
 

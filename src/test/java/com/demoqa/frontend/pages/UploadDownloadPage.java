@@ -18,6 +18,20 @@ public class UploadDownloadPage extends BasePage {
     private static final By UPLOADED_FILE_PATH = By.id("uploadedFilePath");
     private static final By DOWNLOAD_BUTTON = By.id("downloadButton");
 
+    private boolean isDownloadComplete(Path expectedFile) {
+        try {
+            return Files.isRegularFile(expectedFile)
+                    && Files.size(expectedFile) > 0
+                    && !Files.exists(Path.of(
+                    expectedFile.toString() + ".crdownload"))
+                    && !Files.exists(Path.of(
+                    expectedFile.toString() + ".part"));
+
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+
     public UploadDownloadPage(WebDriver driver) {
         super(driver);
     }
@@ -44,7 +58,10 @@ public class UploadDownloadPage extends BasePage {
     }
 
     public Path downloadFile() {
-        Path downloadDirectory = Path.of(ConfigManager.get("download.directory")).toAbsolutePath().normalize();
+        Path downloadDirectory = Path.of(
+                ConfigManager.get("download.directory")
+        ).toAbsolutePath().normalize();
+
         Path expectedFile = downloadDirectory.resolve("sampleFile.jpeg");
 
         try {
@@ -55,8 +72,9 @@ public class UploadDownloadPage extends BasePage {
 
         click(DOWNLOAD_BUTTON);
 
-        new WebDriverWait(driver, Duration.ofSeconds(ConfigManager.getInt("explicit.wait.seconds")))
-                .until(d -> Files.isRegularFile(expectedFile));
+        new WebDriverWait(driver, Duration.ofSeconds(
+                ConfigManager.getInt("explicit.wait.seconds")))
+                .until(d -> isDownloadComplete(expectedFile));
 
         return expectedFile;
     }

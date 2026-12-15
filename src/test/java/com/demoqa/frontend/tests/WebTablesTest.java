@@ -4,6 +4,7 @@ package com.demoqa.frontend.tests;
 import com.demoqa.frontend.core.BaseUiTest;
 import com.demoqa.frontend.models.Employee;
 import com.demoqa.frontend.data.EmployeeFactory;
+import com.demoqa.frontend.models.EmployeeField;
 import com.demoqa.frontend.pages.WebTablesPage;
 
 import org.testng.Assert;
@@ -51,6 +52,11 @@ public class WebTablesTest extends BaseUiTest {
         );
 
         Assert.assertFalse(
+                page.isFieldValid(EmployeeField.FIRST_NAME),
+                "First name field should be invalid"
+        );
+
+        Assert.assertFalse(
                 page.isEmployeePresent(employee),
                 "Invalid employee should not be added"
         );
@@ -72,6 +78,11 @@ public class WebTablesTest extends BaseUiTest {
         Assert.assertTrue(
                 page.isRegistrationFormOpen(),
                 "Form should remain open"
+        );
+
+        Assert.assertFalse(
+                page.isFieldValid(EmployeeField.EMAIL),
+                "Email field should be invalid"
         );
 
         Assert.assertFalse(
@@ -104,8 +115,8 @@ public class WebTablesTest extends BaseUiTest {
                 "Updated employee should be present"
         );
 
-        Assert.assertFalse(
-                page.isEmployeePresent(original),
+        Assert.assertTrue(
+                page.waitForEmployeeToDisappear(original),
                 "Old employee data should not remain"
         );
     }
@@ -120,8 +131,8 @@ public class WebTablesTest extends BaseUiTest {
 
         page.deleteEmployee(employee);
 
-        Assert.assertFalse(
-                page.isEmployeePresent(employee),
+        Assert.assertTrue(
+                page.waitForEmployeeToDisappear(employee),
                 "Deleted employee should not be present"
         );
     }

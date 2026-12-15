@@ -132,6 +132,22 @@ public class WebTablesPage extends BasePage {
         }
     }
 
+    public boolean waitForEmployeeToDisappear(Employee employee) {
+        try {
+            new WebDriverWait(
+                    driver,
+                    Duration.ofSeconds(
+                            ConfigManager.getInt("explicit.wait.seconds")
+                    )
+            ).until(d -> !isEmployeePresent(employee));
+
+            return true;
+
+        } catch (TimeoutException e) {
+            return false;
+        }
+    }
+
     public void editEmployee(Employee original, Employee updated){
         WebElement row = findEmployeeRow(original).orElseThrow(()->new NoSuchElementException("Employee not found"));
 

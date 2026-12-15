@@ -4,14 +4,16 @@ import com.demoqa.backend.clients.AccountClient;
 import com.demoqa.backend.core.ApiSpecifications;
 import com.demoqa.backend.data.ApiTestData;
 import com.demoqa.backend.models.UserCredentials;
+import org.testng.annotations.AfterMethod;
 import org.testng.annotations.Test;
 
 import static org.hamcrest.Matchers.*;
 
 public class ApiNegativeTest {
 
-    private final AccountClient accountClient =
-            new AccountClient();
+    private final AccountClient accountClient = new AccountClient();
+    private String userId;
+    private String validToken;
 
     @Test
     public void shouldRejectUserWithInvalidPassword() {
@@ -41,16 +43,17 @@ public class ApiNegativeTest {
     @Test
     public void shouldRejectRequestWithInvalidToken() {
 
-        UserCredentials credentials = ApiTestData.validUser();
+        UserCredentials credentials =
+                ApiTestData.validUser();
 
-        String userId = accountClient.createUser(credentials)
+        userId = accountClient.createUser(credentials)
                 .then()
                 .spec(ApiSpecifications.responseSpec(201))
                 .body("userID", not(isEmptyOrNullString()))
                 .extract()
                 .path("userID");
 
-        String validToken = accountClient.generateToken(credentials)
+        validToken = accountClient.generateToken(credentials)
                 .then()
                 .spec(ApiSpecifications.responseSpec(200))
                 .body("status", equalTo("Success"))
@@ -58,17 +61,26 @@ public class ApiNegativeTest {
                 .extract()
                 .path("token");
 
+        accountClient.getUser(userId, "invalid-token")
+                .then()
+                .spec(ApiSpecifications.responseSpec(401))
+                .body("code", equalTo("1200"))
+                .body("message", equalTo("User not authorized!"));
+    }
+
+    @AfterMethod(alwaysRun = true)
+    public void cleanup() {
         try {
-            accountClient.getUser(userId, "invalid-token")
-                    .then()
-                    .spec(ApiSpecifications.responseSpec(401))
-                    .body("code", equalTo("1200"))
-                    .body("message", equalTo(
-                            "User not authorized!"));
+            if (userId != null && validToken != null
+                    && !userId.isBlank() && !validToken.isBlank()) {
+
+                accountClient.deleteUser(userId, validToken)
+                        .then()
+                        .spec(ApiSpecifications.responseSpec(204));
+            }
         } finally {
-            accountClient.deleteUser(userId, validToken)
-                    .then()
-                    .spec(ApiSpecifications.responseSpec(204));
+            userId = null;
+            validToken = null;
         }
     }
 }
