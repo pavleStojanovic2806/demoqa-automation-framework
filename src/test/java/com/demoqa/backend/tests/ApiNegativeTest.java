@@ -4,6 +4,8 @@ import com.demoqa.backend.clients.AccountClient;
 import com.demoqa.backend.core.ApiSpecifications;
 import com.demoqa.backend.data.ApiTestData;
 import com.demoqa.backend.models.UserCredentials;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.testng.annotations.AfterMethod;
 import org.testng.annotations.Test;
 
@@ -14,6 +16,7 @@ public class ApiNegativeTest {
     private final AccountClient accountClient = new AccountClient();
     private String userId;
     private String validToken;
+    private static final Logger LOGGER = LoggerFactory.getLogger(ApiNegativeTest.class);
 
     @Test
     public void shouldRejectUserWithInvalidPassword() {
@@ -71,13 +74,26 @@ public class ApiNegativeTest {
     @AfterMethod(alwaysRun = true)
     public void cleanup() {
         try {
-            if (userId != null && validToken != null
-                    && !userId.isBlank() && !validToken.isBlank()) {
-
-                accountClient.deleteUser(userId, validToken)
-                        .then()
-                        .spec(ApiSpecifications.responseSpec(204));
+            if (userId == null || userId.isBlank()) {
+                return;
             }
+
+            if (validToken == null || validToken.isBlank()) {
+                LOGGER.warn(
+                        "Cannot delete test user {}: token unavailable",
+                        userId
+                );
+                return;
+            }
+
+            LOGGER.debug("Deleting test user: {}", userId);
+
+            accountClient.deleteUser(userId, validToken)
+                    .then()
+                    .spec(ApiSpecifications.responseSpec(204));
+
+            LOGGER.info("Test user successfully deleted: {}", userId);
+
         } finally {
             userId = null;
             validToken = null;

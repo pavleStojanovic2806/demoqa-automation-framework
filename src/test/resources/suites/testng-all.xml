@@ -3,6 +3,10 @@
 
 <suite name="Complete Test Suite">
 
+    <listeners>
+        <listener class-name="com.demoqa.listeners.TestExecutionListener"/>
+    </listeners>
+
     <test name="Frontend Tests">
         <packages>
             <package name="com.demoqa.frontend.tests"/>

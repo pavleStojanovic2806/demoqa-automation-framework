@@ -10,7 +10,6 @@ import io.restassured.specification.ResponseSpecification;
 public final class ApiSpecifications {
 
     private ApiSpecifications() {
-
     }
 
     public static RequestSpecification requestSpec() {
@@ -18,13 +17,15 @@ public final class ApiSpecifications {
                 .setBaseUri(ConfigManager.get("base.url"))
                 .setContentType(ContentType.JSON)
                 .setAccept(ContentType.JSON)
+                .addFilter(new ApiLoggingFilter())
                 .build();
     }
 
-    public static ResponseSpecification responseSpec(int expectedStatusCode) {
+    public static ResponseSpecification responseSpec(
+            int expectedStatusCode) {
+
         return new ResponseSpecBuilder()
                 .expectStatusCode(expectedStatusCode)
                 .build();
     }
-
 }

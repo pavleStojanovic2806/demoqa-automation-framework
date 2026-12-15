@@ -6,6 +6,8 @@ import com.demoqa.backend.core.ApiSpecifications;
 import com.demoqa.backend.data.ApiTestData;
 import com.demoqa.backend.models.UserCredentials;
 import io.restassured.response.Response;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.testng.annotations.AfterMethod;
 import org.testng.annotations.Test;
 
@@ -22,6 +24,7 @@ public class BookCollectionFlowTest {
     private String userId;
     private String token;
     private UserCredentials credentials;
+    private static final Logger LOGGER = LoggerFactory.getLogger(BookCollectionFlowTest.class);
 
     @Test
     public void shouldCompleteBookCollectionFlow() {
@@ -110,13 +113,26 @@ public class BookCollectionFlowTest {
     @AfterMethod(alwaysRun = true)
     public void cleanup() {
         try {
-            if (userId != null && token != null
-                    && !userId.isBlank() && !token.isBlank()) {
-
-                accountClient.deleteUser(userId, token)
-                        .then()
-                        .spec(ApiSpecifications.responseSpec(204));
+            if (userId == null || userId.isBlank()) {
+                return;
             }
+
+            if (token == null || token.isBlank()) {
+                LOGGER.warn(
+                        "Cannot delete test user {}: token unavailable",
+                        userId
+                );
+                return;
+            }
+
+            LOGGER.debug("Deleting test user: {}", userId);
+
+            accountClient.deleteUser(userId, token)
+                    .then()
+                    .spec(ApiSpecifications.responseSpec(204));
+
+            LOGGER.info("Test user successfully deleted: {}", userId);
+
         } finally {
             userId = null;
             token = null;

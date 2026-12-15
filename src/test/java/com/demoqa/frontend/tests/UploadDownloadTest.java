@@ -3,6 +3,8 @@ package com.demoqa.frontend.tests;
 import com.demoqa.config.ConfigManager;
 import com.demoqa.frontend.core.BaseUiTest;
 import com.demoqa.frontend.pages.UploadDownloadPage;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.testng.Assert;
 import org.testng.annotations.AfterMethod;
 import org.testng.annotations.BeforeMethod;
@@ -15,6 +17,7 @@ import java.nio.file.Path;
 public class UploadDownloadTest extends BaseUiTest {
 
     private UploadDownloadPage page;
+    private static final Logger LOGGER = LoggerFactory.getLogger(UploadDownloadTest.class);
 
     @BeforeMethod
     public void openPage() {
@@ -64,16 +67,19 @@ public class UploadDownloadTest extends BaseUiTest {
                 ConfigManager.get("download.directory")
         ).toAbsolutePath().normalize();
 
-        Files.deleteIfExists(
-                downloadDirectory.resolve("sampleFile.jpeg")
-        );
+        String[] fileNames = {
+                "sampleFile.jpeg",
+                "sampleFile.jpeg.crdownload",
+                "sampleFile.jpeg.part"
+        };
 
-        Files.deleteIfExists(
-                downloadDirectory.resolve("sampleFile.jpeg.crdownload")
-        );
+        for (String fileName : fileNames) {
 
-        Files.deleteIfExists(
-                downloadDirectory.resolve("sampleFile.jpeg.part")
-        );
+            Path file = downloadDirectory.resolve(fileName);
+
+            if (Files.deleteIfExists(file)) {
+                LOGGER.debug("Deleted test file: {}", file);
+            }
+        }
     }
 }
