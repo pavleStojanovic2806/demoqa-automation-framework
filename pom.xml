@@ -22,6 +22,7 @@
 
         <compiler.version>3.14.1</compiler.version>
         <surefire.version>3.5.4</surefire.version>
+        <test.suite>src/test/resources/suites/testng-all.xml</test.suite>
     </properties>
 
     <dependencies>
@@ -69,9 +70,37 @@
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-surefire-plugin</artifactId>
                 <version>${surefire.version}</version>
+
+                <configuration>
+                    <suiteXmlFiles>
+                        <suiteXmlFile>${test.suite}</suiteXmlFile>
+                    </suiteXmlFiles>
+                </configuration>
             </plugin>
 
         </plugins>
     </build>
+
+    <profiles>
+
+        <profile>
+            <id>fe</id>
+            <properties>
+                <test.suite>
+                    src/test/resources/suites/testng-fe.xml
+                </test.suite>
+            </properties>
+        </profile>
+
+        <profile>
+            <id>be</id>
+            <properties>
+                <test.suite>
+                    src/test/resources/suites/testng-be.xml
+                </test.suite>
+            </properties>
+        </profile>
+
+    </profiles>
 
 </project>
