@@ -1,10 +1,7 @@
 package com.demoqa.frontend.core;
 
 import com.demoqa.config.ConfigManager;
-import org.openqa.selenium.By;
-import org.openqa.selenium.TimeoutException;
-import org.openqa.selenium.WebDriver;
-import org.openqa.selenium.WebElement;
+import org.openqa.selenium.*;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
 
@@ -12,9 +9,11 @@ import java.time.Duration;
 
 public class ElementActions {
 
+    private final WebDriver driver;
     private final WebDriverWait wait;
 
     public ElementActions(WebDriver driver){
+        this.driver = driver;
         this.wait = new WebDriverWait(driver, Duration.ofSeconds(ConfigManager.getInt("explicit.wait.seconds")));
     }
 
@@ -47,6 +46,19 @@ public class ElementActions {
         } catch (TimeoutException e) {
             return false;
         }
+    }
+
+    public boolean isInputValid(By locator) {
+        return Boolean.TRUE.equals(
+                ((JavascriptExecutor) driver).executeScript(
+                        "return arguments[0].validity.valid;",
+                        waitForVisible(locator)
+                )
+        );
+    }
+
+    public String getInputValue(By locator) {
+        return waitForVisible(locator).getDomProperty("value");
     }
 
 }

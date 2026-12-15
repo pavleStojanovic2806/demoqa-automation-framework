@@ -3,6 +3,7 @@ package com.demoqa.frontend.tests;
 
 import com.demoqa.frontend.core.BaseUiTest;
 import com.demoqa.frontend.models.Employee;
+import com.demoqa.frontend.data.EmployeeFactory;
 import com.demoqa.frontend.pages.WebTablesPage;
 
 import org.testng.Assert;
@@ -18,20 +19,10 @@ public class WebTablesTest extends BaseUiTest {
         page = new WebTablesPage(getDriver()).open();
     }
 
-    private Employee validEmployee() {
-        return new Employee(
-                "Marko",
-                "Markovic",
-                "marko" + System.nanoTime() + "@example.com",
-                28,
-                85000,
-                "QA"
-        );
-    }
 
     @Test(description = "WT-01: Add valid employee")
     public void shouldAddValidEmployee() {
-        Employee employee = validEmployee();
+        Employee employee = EmployeeFactory.createValidEmployee();
 
         page.addEmployee(employee);
 
@@ -91,7 +82,7 @@ public class WebTablesTest extends BaseUiTest {
 
     @Test(description = "WT-04: Edit employee")
     public void shouldEditEmployee() {
-        Employee original = validEmployee();
+        Employee original = EmployeeFactory.createValidEmployee();
 
         Employee updated = new Employee(
                 "Nikola",
@@ -121,7 +112,7 @@ public class WebTablesTest extends BaseUiTest {
 
     @Test(description = "WT-05: Delete employee")
     public void shouldDeleteEmployee() {
-        Employee employee = validEmployee();
+        Employee employee = EmployeeFactory.createValidEmployee();
 
         page.addEmployee(employee);
 
@@ -134,4 +125,42 @@ public class WebTablesTest extends BaseUiTest {
                 "Deleted employee should not be present"
         );
     }
+
+    @Test(description = "WT-06: Search existing employee")
+    public void shouldFindExistingEmployee() {
+
+        Employee employee = EmployeeFactory.createValidEmployee();
+
+        page.addEmployee(employee);
+
+        Assert.assertTrue(
+                page.waitForEmployee(employee),
+                "Employee was not added successfully"
+        );
+
+        page.searchFor(employee.getEmail());
+
+        Assert.assertTrue(
+                page.waitForSearchResultCount(1),
+                "Search should return exactly one employee"
+        );
+
+        Assert.assertTrue(
+                page.isEmployeePresent(employee),
+                "Employee was not found after filtering"
+        );
+    }
+
+    @Test(description = "WT-07: Search non-existing employee")
+    public void shouldNotFindEmployeeWithNonExistingSearchTerm() {
+
+        page.searchFor("nonexisting123456789");
+
+        Assert.assertTrue(
+                page.hasNoSearchResults(),
+                "Search returned results for a non-existing search term"
+        );
+    }
+
+
 }

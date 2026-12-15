@@ -39,4 +39,12 @@ public abstract class BasePage {
     protected WebElement waitForClickable(By locator) {
         return actions.waitForClickable(locator);
     }
+
+    protected boolean isInputValid(By locator) {
+        return actions.isInputValid(locator);
+    }
+
+    protected String getInputValue(By locator) {
+        return actions.getInputValue(locator);
+    }
 }

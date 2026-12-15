@@ -3,7 +3,9 @@ package com.demoqa.frontend.pages;
 import com.demoqa.config.ConfigManager;
 import com.demoqa.frontend.core.BasePage;
 import com.demoqa.frontend.models.Employee;
+import com.demoqa.frontend.models.EmployeeField;
 import org.openqa.selenium.By;
+import org.openqa.selenium.Keys;
 import org.openqa.selenium.TimeoutException;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
@@ -46,7 +48,7 @@ public class WebTablesPage extends BasePage {
         waitForVisible(FIRST_NAME);
     }
 
-    public void fillEmpoyeeForm(Employee employee){
+    public void fillEmployeeForm(Employee employee){
         type(FIRST_NAME, employee.getFirstName());
         type(LAST_NAME, employee.getLastName());
         type(EMAIL, employee.getEmail());
@@ -61,12 +63,17 @@ public class WebTablesPage extends BasePage {
 
     public void addEmployee(Employee employee){
         openRegistrationForm();
-        fillEmpoyeeForm(employee);
+        fillEmployeeForm(employee);
         submitForm();
     }
 
-    public void searchFor(String searchText){
-        type(SEARCH_BOX, searchText);
+    public void searchFor(String searchText) {
+        WebElement searchBox = waitForClickable(SEARCH_BOX);
+
+        searchBox.click();
+        searchBox.sendKeys(Keys.chord(Keys.CONTROL, "a"));
+        searchBox.sendKeys(Keys.BACK_SPACE);
+        searchBox.sendKeys(searchText);
     }
 
     public boolean isRegistrationFormOpen(){
@@ -89,6 +96,28 @@ public class WebTablesPage extends BasePage {
                 }).findFirst();
     }
 
+    public boolean hasNoSearchResults() {
+        return waitForSearchResultCount(0);
+    }
+
+    public boolean waitForSearchResultCount(int expectedCount) {
+        try {
+            new WebDriverWait(
+                    driver,
+                    Duration.ofSeconds(
+                            ConfigManager.getInt("explicit.wait.seconds")
+                    )
+            ).until(d ->
+                    d.findElements(TABLE_ROWS).size() == expectedCount
+            );
+
+            return true;
+
+        } catch (TimeoutException e) {
+            return false;
+        }
+    }
+
     public boolean isEmployeePresent(Employee employee){
         return findEmployeeRow(employee).isPresent();
     }
@@ -108,7 +137,7 @@ public class WebTablesPage extends BasePage {
 
         String editId = row.findElement(EDIT_BUTTON).getDomAttribute("id");
         click(By.id(editId));
-        fillEmpoyeeForm(updated);
+        fillEmployeeForm(updated);
         submitForm();
     }
 
@@ -119,5 +148,19 @@ public class WebTablesPage extends BasePage {
         click(By.id(deleteId));
     }
 
+    private By getFieldLocator(EmployeeField field) {
+        return switch (field) {
+            case FIRST_NAME -> FIRST_NAME;
+            case LAST_NAME -> LAST_NAME;
+            case EMAIL -> EMAIL;
+            case AGE -> AGE;
+            case SALARY -> SALARY;
+            case DEPARTMENT -> DEPARTMENT;
+        };
+    }
+
+    public boolean isFieldValid(EmployeeField field) {
+        return isInputValid(getFieldLocator(field));
+    }
 
 }
