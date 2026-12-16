@@ -9,7 +9,7 @@ public final class Employee {
     private final long salary;
     private final String department;
 
-    public Employee(String firstName, String lastName, String email, int age, long salary, String department){
+    public Employee(String firstName, String lastName, String email, int age, long salary, String department) {
         this.firstName = firstName;
         this.lastName = lastName;
         this.email = email;

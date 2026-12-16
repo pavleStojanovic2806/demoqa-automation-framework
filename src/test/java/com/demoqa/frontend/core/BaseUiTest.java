@@ -29,7 +29,7 @@ public abstract class BaseUiTest {
         DriverFactory.quitDriver();
     }
 
-    protected WebDriver getDriver(){
+    protected WebDriver getDriver() {
         return DriverFactory.getDriver();
     }
 

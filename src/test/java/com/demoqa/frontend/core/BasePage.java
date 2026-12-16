@@ -11,20 +11,20 @@ public abstract class BasePage {
     protected final WebDriver driver;
     private final ElementActions actions;
 
-    protected BasePage(WebDriver driver){
+    protected BasePage(WebDriver driver) {
         this.driver = Objects.requireNonNull(driver);
         this.actions = new ElementActions(driver);
     }
 
-    protected void click(By locator){
+    protected void click(By locator) {
         actions.click(locator);
     }
 
-    protected void type(By locator, String text){
+    protected void type(By locator, String text) {
         actions.type(locator, text);
     }
 
-    protected String getText(By locator){
+    protected String getText(By locator) {
         return actions.getText(locator);
     }
 

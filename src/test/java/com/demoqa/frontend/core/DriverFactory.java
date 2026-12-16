@@ -8,6 +8,7 @@ import org.openqa.selenium.edge.EdgeDriver;
 import org.openqa.selenium.edge.EdgeOptions;
 import org.openqa.selenium.firefox.FirefoxDriver;
 import org.openqa.selenium.firefox.FirefoxOptions;
+import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
@@ -17,7 +18,6 @@ import java.time.Duration;
 import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
-import org.slf4j.Logger;
 
 
 public final class DriverFactory {
@@ -25,7 +25,7 @@ public final class DriverFactory {
     private static final ThreadLocal<WebDriver> DRIVER = new ThreadLocal<>();
     private static final Logger LOGGER = LoggerFactory.getLogger(DriverFactory.class);
 
-    private DriverFactory(){
+    private DriverFactory() {
     }
 
     private static WebDriver createFirefoxDriver(
@@ -144,14 +144,11 @@ public final class DriverFactory {
 
         WebDriver driver = switch (browser) {
 
-            case "chrome" ->
-                    createChromeDriver(headless, downloadDirectory);
+            case "chrome" -> createChromeDriver(headless, downloadDirectory);
 
-            case "firefox" ->
-                    createFirefoxDriver(headless, downloadDirectory);
+            case "firefox" -> createFirefoxDriver(headless, downloadDirectory);
 
-            case "edge" ->
-                    createEdgeDriver(headless, downloadDirectory);
+            case "edge" -> createEdgeDriver(headless, downloadDirectory);
 
             default -> throw new IllegalArgumentException(
                     "Unsupported browser: " + browser
@@ -205,4 +202,4 @@ public final class DriverFactory {
         }
     }
 
-    }
+}

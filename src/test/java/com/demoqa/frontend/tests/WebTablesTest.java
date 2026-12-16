@@ -1,12 +1,10 @@
-
 package com.demoqa.frontend.tests;
 
 import com.demoqa.frontend.core.BaseUiTest;
-import com.demoqa.frontend.models.Employee;
 import com.demoqa.frontend.data.EmployeeFactory;
+import com.demoqa.frontend.models.Employee;
 import com.demoqa.frontend.models.EmployeeField;
 import com.demoqa.frontend.pages.WebTablesPage;
-
 import org.testng.Assert;
 import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Test;

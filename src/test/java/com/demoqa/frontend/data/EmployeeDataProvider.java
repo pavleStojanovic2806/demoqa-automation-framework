@@ -8,7 +8,7 @@ public class EmployeeDataProvider {
 
     @DataProvider(name = "validEmployees")
     public static Object[][] validEmployees() {
-        return new Object[][] {
+        return new Object[][]{
 
                 {"BVA - minimum age",
                         new Employee("Ana", "Anic",
@@ -30,7 +30,7 @@ public class EmployeeDataProvider {
 
     @DataProvider(name = "invalidEmployees")
     public static Object[][] invalidEmployees() {
-        return new Object[][] {
+        return new Object[][]{
 
                 {"Missing department",
                         new Employee("Marko", "Markovic",

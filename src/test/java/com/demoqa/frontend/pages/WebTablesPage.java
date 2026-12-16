@@ -4,11 +4,7 @@ import com.demoqa.config.ConfigManager;
 import com.demoqa.frontend.core.BasePage;
 import com.demoqa.frontend.models.Employee;
 import com.demoqa.frontend.models.EmployeeField;
-import org.openqa.selenium.By;
-import org.openqa.selenium.Keys;
-import org.openqa.selenium.TimeoutException;
-import org.openqa.selenium.WebDriver;
-import org.openqa.selenium.WebElement;
+import org.openqa.selenium.*;
 import org.openqa.selenium.support.ui.WebDriverWait;
 
 import java.time.Duration;
@@ -37,18 +33,18 @@ public class WebTablesPage extends BasePage {
         super(driver);
     }
 
-    public WebTablesPage open(){
+    public WebTablesPage open() {
         driver.get(ConfigManager.get("base.url") + "/webtables");
         waitForVisible(ADD_BUTTON);
         return this;
     }
 
-    public void openRegistrationForm(){
+    public void openRegistrationForm() {
         click(ADD_BUTTON);
         waitForVisible(FIRST_NAME);
     }
 
-    public void fillEmployeeForm(Employee employee){
+    public void fillEmployeeForm(Employee employee) {
         type(FIRST_NAME, employee.getFirstName());
         type(LAST_NAME, employee.getLastName());
         type(EMAIL, employee.getEmail());
@@ -61,7 +57,7 @@ public class WebTablesPage extends BasePage {
         click(SUBMIT_BUTTON);
     }
 
-    public void addEmployee(Employee employee){
+    public void addEmployee(Employee employee) {
         openRegistrationForm();
         fillEmployeeForm(employee);
         submitForm();
@@ -76,14 +72,14 @@ public class WebTablesPage extends BasePage {
         searchBox.sendKeys(searchText);
     }
 
-    public boolean isRegistrationFormOpen(){
+    public boolean isRegistrationFormOpen() {
         return isDisplayed(REGISTRATION_FORM);
     }
 
-    private Optional<WebElement> findEmployeeRow(Employee employee){
+    private Optional<WebElement> findEmployeeRow(Employee employee) {
         return driver.findElements(TABLE_ROWS)
                 .stream()
-                .filter(row-> {
+                .filter(row -> {
                     List<WebElement> cells = row.findElements(TABLE_CELLS);
                     if (cells.size() < 6) return false;
 
@@ -118,16 +114,16 @@ public class WebTablesPage extends BasePage {
         }
     }
 
-    public boolean isEmployeePresent(Employee employee){
+    public boolean isEmployeePresent(Employee employee) {
         return findEmployeeRow(employee).isPresent();
     }
 
-    public boolean waitForEmployee(Employee employee){
-        try{
+    public boolean waitForEmployee(Employee employee) {
+        try {
             new WebDriverWait(driver, Duration.ofSeconds(ConfigManager.getInt("explicit.wait.seconds")))
-                    .until(d->isEmployeePresent(employee));
+                    .until(d -> isEmployeePresent(employee));
             return true;
-        } catch (TimeoutException e){
+        } catch (TimeoutException e) {
             return false;
         }
     }
@@ -148,8 +144,8 @@ public class WebTablesPage extends BasePage {
         }
     }
 
-    public void editEmployee(Employee original, Employee updated){
-        WebElement row = findEmployeeRow(original).orElseThrow(()->new NoSuchElementException("Employee not found"));
+    public void editEmployee(Employee original, Employee updated) {
+        WebElement row = findEmployeeRow(original).orElseThrow(() -> new NoSuchElementException("Employee not found"));
 
         String editId = row.findElement(EDIT_BUTTON).getDomAttribute("id");
         click(By.id(editId));

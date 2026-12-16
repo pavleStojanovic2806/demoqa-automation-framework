@@ -12,17 +12,17 @@ public final class ConfigManager {
         try (InputStream input = ConfigManager.class
                 .getClassLoader()
                 .getResourceAsStream("config.properties")) {
-            if (input == null){
+            if (input == null) {
                 throw new IllegalStateException("config.properties file not found");
             }
 
             PROPERTIES.load(input);
-        } catch (IOException e){
+        } catch (IOException e) {
             throw new ExceptionInInitializerError(e);
         }
     }
 
-    private ConfigManager(){
+    private ConfigManager() {
     }
 
     public static String get(String key) {
